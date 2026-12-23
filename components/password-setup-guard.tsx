@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
+import { createClient, isSupabaseConfigured } from '@/utils/supabase/client'
 
 export default function PasswordSetupGuard({
   children
@@ -18,6 +18,11 @@ export default function PasswordSetupGuard({
     const checkUserStatus = async () => {
       // Skip check if already on setup-password page
       if (pathname === '/setup-password') {
+        setIsChecking(false)
+        return
+      }
+
+      if (!isSupabaseConfigured()) {
         setIsChecking(false)
         return
       }
