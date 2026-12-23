@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { createClient } from '@/utils/supabase/client'
+import { createClient, isSupabaseConfigured } from '@/utils/supabase/client'
 
 type NotificationContextType = {
   hasUnreadNotifications: boolean
@@ -15,6 +15,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false)
 
   const fetchUnreadCount = useCallback(async () => {
+    if (!isSupabaseConfigured()) return
     try {
       const response = await fetch('/api/notifications/unread-count')
       if (response.ok) {
@@ -37,6 +38,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   // Subscribe to real-time notifications for current user
   useEffect(() => {
+    if (!isSupabaseConfigured()) return
+
     const supabase = createClient()
     let channel: ReturnType<typeof supabase.channel> | null = null
 
