@@ -5,9 +5,13 @@ import { hasPermission } from '@/lib/has-permission'
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Skip auth in development mode — go straight to dashboard
-  if (process.env.NODE_ENV === 'development') {
-    if (pathname === '/') {
+  // If Supabase keys are missing, keep the demo dashboard and public auth pages usable.
+  // Any other route would crash querying Supabase, so send it to the dashboard instead.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    const publicPaths = ['/login', '/signup', '/confirm', '/error', '/forgot-password', '/reset-password', '/setup-password', '/migrate']
+    const isPublic = publicPaths.some(path => pathname.startsWith(path))
+    const isAllowed = isPublic || pathname === '/dashboard' || pathname.startsWith('/api')
+    if (!isAllowed) {
       const url = request.nextUrl.clone()
       url.pathname = '/dashboard'
       return NextResponse.redirect(url)
@@ -15,11 +19,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next({ request })
   }
 
-  // If Supabase keys are missing, redirect non-public routes to dashboard and let public routes pass through
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    const publicPaths = ['/login', '/signup', '/confirm', '/error', '/forgot-password', '/reset-password', '/setup-password', '/migrate']
-    const isPublic = publicPaths.some(path => pathname.startsWith(path))
-    if (!isPublic) {
+  // Skip auth in development mode — go straight to dashboard
+  if (process.env.NODE_ENV === 'development') {
+    if (pathname === '/') {
       const url = request.nextUrl.clone()
       url.pathname = '/dashboard'
       return NextResponse.redirect(url)

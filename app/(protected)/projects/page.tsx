@@ -5,6 +5,10 @@ import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
 
 async function getProjects() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return []
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
