@@ -3,8 +3,14 @@ import OwnersSection from '@/components/sections/owners-section'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devOwners } from '@/lib/dev-data'
 
 async function getOwners() {
+  if (isDemoMode()) {
+    return devOwners
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

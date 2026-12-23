@@ -1,11 +1,15 @@
 import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
 import NotificationsSection from '@/components/notifications-section'
 
 const Notifications = async () => {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const userType = user?.user_metadata?.user_type
+  let userType: string | undefined
+  if (!isDemoMode()) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    userType = user?.user_metadata?.user_type
+  }
 
   if (userType !== 'tenant') {
     await requirePermission('notifications.access')

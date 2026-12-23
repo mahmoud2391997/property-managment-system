@@ -3,10 +3,12 @@ import ProjectsSection from '@/components/sections/projects-section'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devProjects } from '@/lib/dev-data'
 
 async function getProjects() {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return []
+  if (isDemoMode()) {
+    return devProjects
   }
 
   const supabase = await createClient()

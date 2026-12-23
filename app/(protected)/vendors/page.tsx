@@ -3,8 +3,14 @@ import VendorsSection from '@/components/sections/vendors-section'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devVendors } from '@/lib/dev-data'
 
 async function getVendors() {
+  if (isDemoMode()) {
+    return devVendors
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

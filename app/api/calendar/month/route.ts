@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUserAndStaff } from '@/utils/getUserAndStaff'
 import { prisma } from '@/lib/prisma'
 import { getComputedCalendarEvents } from '@/lib/calendar-utils'
+import { isDemoMode } from '@/lib/demo-mode'
+import { getDevCalendarChips } from '@/lib/dev-calendar'
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,6 +23,10 @@ export async function GET(request: NextRequest) {
     
     if (!from || !to) {
       return NextResponse.json({ error: 'Missing from/to parameters' }, { status: 400 })
+    }
+
+    if (isDemoMode()) {
+      return NextResponse.json({ chips: getDevCalendarChips(from, to) })
     }
     
     const startDate = from ? new Date(from) : new Date()

@@ -4,10 +4,16 @@ import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { transformRoom, RoomWithDetails } from '@/lib/rooms-utils'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devRooms } from '@/lib/dev-data'
 
 const PAGE_SIZE = 10
 
 async function getRoomsWithTotal(): Promise<{ rooms: RoomWithDetails[], total: number }> {
+  if (isDemoMode()) {
+    return { rooms: devRooms, total: devRooms.length }
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

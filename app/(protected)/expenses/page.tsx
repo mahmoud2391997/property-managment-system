@@ -8,10 +8,16 @@ import { transformExpense, ExpenseWithDetails } from '@/lib/expenses-utils'
 import { expenseSelect } from '@/app/api/expenses/route'
 import TablePageSkeleton from '@/components/loading-ui/table-page-skeleton'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devExpenses } from '@/lib/dev-data'
 
 const PAGE_SIZE = 10
 
 async function getExpenses(): Promise<{ data: ExpenseWithDetails[]; total: number }> {
+  if (isDemoMode()) {
+    return { data: devExpenses, total: devExpenses.length }
+  }
+
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

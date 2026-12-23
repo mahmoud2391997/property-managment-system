@@ -3,8 +3,14 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devNotifications } from '@/lib/dev-data'
 
 export async function GET () {
+  if (isDemoMode()) {
+    return NextResponse.json(devNotifications)
+  }
+
   try {
     const supabase = await createClient()
     const {
@@ -121,6 +127,10 @@ export async function GET () {
 
 // Mark all notifications as read
 export async function PATCH () {
+  if (isDemoMode()) {
+    return NextResponse.json({ success: true })
+  }
+
   try {
     const supabase = await createClient()
     const {
