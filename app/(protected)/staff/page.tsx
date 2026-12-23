@@ -4,8 +4,14 @@ import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devStaff } from '@/lib/dev-data'
 
 async function getStaff() {
+  if (isDemoMode()) {
+    return devStaff
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -83,10 +89,13 @@ async function getStaff() {
 
 const Staff = async () => {
   await requirePermission('staff.access')
-  
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const currentUserId = user?.id
+
+  let currentUserId: string | undefined
+  if (!isDemoMode()) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    currentUserId = user?.id
+  }
 
   const staffList = await getStaff()
 

@@ -10,11 +10,15 @@ import AddNotice from '@/components/add-notice'
 import { UnderDevelopment } from '@/components/costume-ui/under-development'
 import { requirePermission } from '@/lib/server-permissions'
 import { createClient } from '@/utils/supabase/server'
+import { isDemoMode } from '@/lib/demo-mode'
 
 const Notices = async () => {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const userType = user?.user_metadata?.user_type
+  let userType: string | undefined
+  if (!isDemoMode()) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    userType = user?.user_metadata?.user_type
+  }
 
   if (userType !== 'tenant') {
     await requirePermission('notices.access')

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserAndStaff } from '@/utils/getUserAndStaff'
 import { prisma } from '@/lib/prisma'
+import { isDemoMode } from '@/lib/demo-mode'
+import { getDevCalendarEvents } from '@/lib/dev-calendar'
 
 // Get manual events for a date range
 export async function GET(request: NextRequest) {
@@ -13,6 +15,10 @@ export async function GET(request: NextRequest) {
 
     if (!date) {
       return NextResponse.json({ error: 'Missing date parameter' }, { status: 400 })
+    }
+
+    if (isDemoMode()) {
+      return NextResponse.json({ events: getDevCalendarEvents(date) })
     }
 
     const [year, month, day] = date.split('-').map(Number)

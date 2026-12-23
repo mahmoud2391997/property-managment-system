@@ -3,8 +3,14 @@ import AgentsSection from '@/components/sections/agents-section'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/utils/supabase/server'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devAgents } from '@/lib/dev-data'
 
 async function getAgents() {
+  if (isDemoMode()) {
+    return devAgents
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

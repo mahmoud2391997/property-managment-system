@@ -5,13 +5,10 @@ import { hasPermission } from '@/lib/has-permission'
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // If Supabase keys are missing, keep the demo dashboard and public auth pages usable.
-  // Any other route would crash querying Supabase, so send it to the dashboard instead.
+  // If Supabase keys are missing, the app runs in demo mode. Every page falls back
+  // to local demo data, so navigation should pass through instead of bouncing to /dashboard.
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    const publicPaths = ['/login', '/signup', '/confirm', '/error', '/forgot-password', '/reset-password', '/setup-password', '/migrate']
-    const isPublic = publicPaths.some(path => pathname.startsWith(path))
-    const isAllowed = isPublic || pathname === '/dashboard' || pathname.startsWith('/api')
-    if (!isAllowed) {
+    if (pathname === '/') {
       const url = request.nextUrl.clone()
       url.pathname = '/dashboard'
       return NextResponse.redirect(url)

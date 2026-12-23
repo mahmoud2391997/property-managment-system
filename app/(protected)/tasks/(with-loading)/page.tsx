@@ -5,6 +5,8 @@ import { createClient } from '@/utils/supabase/server'
 import TasksSection from '@/components/sections/tasks-section'
 import { Task } from '@/types'
 import { requirePermission } from '@/lib/server-permissions'
+import { isDemoMode } from '@/lib/demo-mode'
+import { devTasks } from '@/lib/dev-data'
 
 const PAGE_SIZE = 10
 
@@ -62,6 +64,10 @@ const taskSelect = {
 }
 
 async function getTasks(): Promise<{ data: Task[]; total: number }> {
+  if (isDemoMode()) {
+    return { data: devTasks, total: devTasks.length }
+  }
+
   try {
     const supabase = await createClient()
     const {

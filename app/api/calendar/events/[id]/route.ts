@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserAndStaff } from '@/utils/getUserAndStaff'
 import { prisma } from '@/lib/prisma'
+import { isDemoMode } from '@/lib/demo-mode'
+import { getDevCalendarEvent } from '@/lib/dev-calendar'
 
 export async function GET(
   request: NextRequest,
@@ -11,6 +13,10 @@ export async function GET(
     if (error) return error
 
     const { id } = await params
+
+    if (isDemoMode()) {
+      return NextResponse.json({ event: getDevCalendarEvent(id) })
+    }
 
     const event = await prisma.calendar_events.findUnique({
       where: { id, organization_id: staff.organization_id },
